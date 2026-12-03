@@ -97,7 +97,11 @@ TEST(PricingTest, CalculatesPriceAtTenPercentYield) {
     );
 
     double price =
-        yubi::PricingEngine::calculate_price(bond, 0.10);
+        yubi::PricingEngine::calculate_price(
+    bond,
+    0.10,
+    yubi::YieldConvention::EffectiveAnnual
+);
 
     EXPECT_NEAR(price, 968.6776390465, 0.000001);
 }
@@ -112,7 +116,45 @@ TEST(PricingTest, RejectsInvalidYield) {
     );
 
     EXPECT_THROW(
-        yubi::PricingEngine::calculate_price(bond, -1.0),
+        yubi::PricingEngine::calculate_price(bond, -1.0, yubi::YieldConvention::EffectiveAnnual),
+        std::invalid_argument
+    );
+}
+
+TEST(PricingTest, CalculatesPriceWithNominalAnnualYield) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual
+    );
+
+    double price =
+        yubi::PricingEngine::calculate_price(
+            bond,
+            0.10,
+            yubi::YieldConvention::NominalAnnual
+        );
+
+    EXPECT_NEAR(price, 964.5404949584, 0.000001);
+}
+
+TEST(PricingTest, RejectsInvalidNominalPeriodicYield) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual
+    );
+
+    EXPECT_THROW(
+        yubi::PricingEngine::calculate_price(
+            bond,
+            -2.0,
+            yubi::YieldConvention::NominalAnnual
+        ),
         std::invalid_argument
     );
 }
