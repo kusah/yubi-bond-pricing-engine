@@ -18,6 +18,7 @@ add_executable(
     src/cashflow.cpp
     src/pricing_engine.cpp
     src/day_count.cpp
+    src/market_data.cpp
 )
 
 target_include_directories(bond_engine PRIVATE include)
@@ -29,6 +30,7 @@ add_executable(
     src/cashflow.cpp
     src/pricing_engine.cpp
     src/day_count.cpp
+    src/market_data.cpp
 )
 
 target_include_directories(bond_tests PRIVATE include)
@@ -52,6 +54,29 @@ target_link_libraries(
     PRIVATE GTest::gtest_main
 )
 
+# Market data and yield curve tests
+
+# Market data and market curve pricing tests
+add_executable(
+    market_data_tests
+    tests/market_data_test.cpp
+    tests/market_pricing_test.cpp
+    src/market_data.cpp
+    src/cashflow.cpp
+    src/pricing_engine.cpp
+    src/day_count.cpp
+)
+
+target_include_directories(market_data_tests PRIVATE include)
+
+target_link_libraries(
+    market_data_tests
+    PRIVATE GTest::gtest_main
+)
+
+
 include(GoogleTest)
+
 gtest_discover_tests(bond_tests)
 gtest_discover_tests(day_count_tests)
+gtest_discover_tests(market_data_tests)

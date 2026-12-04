@@ -2,6 +2,7 @@
 #pragma once
 
 #include "bond.hpp"
+#include "market_data.hpp"
 
 namespace yubi {
 
@@ -16,6 +17,11 @@ public:
         const Bond& bond,
         double annual_yield,
         YieldConvention convention
+    );
+
+    static double calculate_price(
+        const Bond& bond,
+        const MarketDataSnapshot& market_data
     );
 };
 

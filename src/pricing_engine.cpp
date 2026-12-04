@@ -105,4 +105,68 @@ double PricingEngine::calculate_price(
     return present_value;
 }
 
+double PricingEngine::calculate_price(
+    const Bond& bond,
+    const MarketDataSnapshot& market_data
+) {
+    // Validate the valuation date.
+    DayCount::year_fraction(
+        market_data.valuation_date,
+        market_data.valuation_date,
+        DayCountConvention::Actual365Fixed
+    );
+
+    if (market_data.valuation_date < bond.issue_date) {
+        throw std::invalid_argument(
+            "Valuation date cannot precede bond issue date"
+        );
+    }
+
+    const auto schedule = generate_cash_flows(bond);
+
+    double present_value = 0.0;
+
+    for (const auto& cashflow : schedule) {
+
+        // Ignore cash flows that have already been paid.
+        if (cashflow.payment_date <= market_data.valuation_date) {
+            continue;
+        }
+
+        // Measure remaining time from valuation date.
+        const double time = DayCount::year_fraction(
+            market_data.valuation_date,
+            cashflow.payment_date,
+            DayCountConvention::Actual365Fixed
+        );
+
+        // Obtain the zero rate for this cash-flow maturity.
+        const double zero_rate =
+            market_data.yield_curve.zero_rate_at(time);
+
+        // Initial curve convention: effective annual compounding.
+        const double discount_factor = std::pow(
+            1.0 + zero_rate,
+            time
+        );
+
+        if (!std::isfinite(discount_factor) ||
+            discount_factor <= 0.0) {
+            throw std::overflow_error(
+                "Invalid market curve discount factor"
+            );
+        }
+
+        present_value += cashflow.amount / discount_factor;
+
+        if (!std::isfinite(present_value)) {
+            throw std::overflow_error(
+                "Market curve present value calculation overflow"
+            );
+        }
+    }
+
+    return present_value;
+}
+
 }
