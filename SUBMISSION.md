@@ -45,7 +45,7 @@ Recorded mean CPU times:
 
 Full baseline and environment metadata are in results/benchmark_baseline.txt. These are environment-specific measurements, not guaranteed production throughput.
 
-The no-cache Docker build completed in 187 seconds in the observed environment, including the automated test suite, which passed 89/89 tests.
+The no-cache Docker build completed in 105.81 seconds in the observed environment, including the automated test suite, which passed 89/89 tests.
 
 ## 7. Trade-Off Analysis and Scalability Limits
 
