@@ -22,7 +22,7 @@ COPY . .
 RUN cmake -S . -B build \
         -DCMAKE_BUILD_TYPE=Release \
         -DBUILD_BENCHMARKS=OFF \
-    && cmake --build build --parallel 2 \
+    && cmake --build build --parallel 4 \
     && ctest --test-dir build --output-on-failure
 
 

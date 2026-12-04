@@ -330,3 +330,41 @@ TEST(MarketPricingTest, RejectsSettlementBeforeIssueDate) {
         std::invalid_argument
     );
 }
+
+TEST(MarketPricingTest, RejectsValuationDateOnMaturity) {
+    Bond bond(
+        1000.0, 0.08,
+        "2026-01-01", "2028-01-01",
+        PaymentFrequency::Annual,
+        DayCountConvention::Actual365Fixed
+    );
+
+    MarketDataSnapshot market_data{
+        "2028-01-01",
+        YieldCurve({{1.0, 0.04}})
+    };
+
+    EXPECT_THROW(
+        PricingEngine::calculate_price(bond, market_data),
+        std::invalid_argument
+    );
+}
+
+TEST(MarketPricingTest, RejectsValuationDateAfterMaturity) {
+    Bond bond(
+        1000.0, 0.08,
+        "2026-01-01", "2028-01-01",
+        PaymentFrequency::Annual,
+        DayCountConvention::Actual365Fixed
+    );
+
+    MarketDataSnapshot market_data{
+        "2028-01-02",
+        YieldCurve({{1.0, 0.04}})
+    };
+
+    EXPECT_THROW(
+        PricingEngine::calculate_price(bond, market_data),
+        std::invalid_argument
+    );
+}

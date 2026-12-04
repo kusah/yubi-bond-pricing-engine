@@ -45,7 +45,7 @@ Recorded mean CPU times:
 
 Full baseline and environment metadata are in results/benchmark_baseline.txt. These are environment-specific measurements, not guaranteed production throughput.
 
-The no-cache Docker build completed in 187 seconds in the observed environment, including the automated test suite, which passed 87/87 tests.
+The no-cache Docker build completed in 187 seconds in the observed environment, including the automated test suite, which passed 89/89 tests.
 
 ## 7. Trade-Off Analysis and Scalability Limits
 
@@ -53,4 +53,4 @@ The implementation prioritizes deterministic behaviour, explicit validation and 
 
 ## 8. AI Assistance Audit Log
 
-AI assistance was used for implementation guidance, code review, test-case suggestions, performance investigation, Docker configuration and documentation drafting. Commands and code changes were reviewed and executed in the development environment. Edge-case review emphasized month-end anchoring and leap-year behaviour; regression tests were added for both. Final correctness claims are based on executed tests and recorded benchmark output, not AI-generated estimates.
+AI assistance was used for implementation guidance, code review, test-case suggestions, performance investigation, Docker configuration and documentation drafting. Commands and code changes were reviewed and executed in the development environment. Edge-case review emphasized month-end anchoring and leap-year behaviour; regression tests were added for both, along with maturity-date validation tests for market pricing. Final correctness claims are based on executed tests and recorded benchmark output, not AI-generated estimates.

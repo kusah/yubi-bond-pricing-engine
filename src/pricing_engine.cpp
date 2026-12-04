@@ -24,9 +24,18 @@ double calculate_market_price_from_schedule(
     const auto issue_day =
         DayCount::parse(bond.issue_date);
 
+    const auto maturity_day =
+        DayCount::parse(bond.maturity_date);
+
     if (valuation_day < issue_day) {
         throw std::invalid_argument(
             "Valuation date cannot precede bond issue date"
+        );
+    }
+
+    if (valuation_day >= maturity_day) {
+        throw std::invalid_argument(
+            "Valuation date must be before bond maturity"
         );
     }
 
