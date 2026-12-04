@@ -4,7 +4,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <string>
-
+#include "demand_model.hpp"
 #include "bond.hpp"
 #include "pricing_engine.hpp"
 #include "market_data_loader.hpp"
@@ -69,10 +69,17 @@ void print_usage() {
         << "Usage:\n"
         << "  bond_engine price <face_value> <coupon_rate> "
         << "<issue_date> <maturity_date> <frequency> "
-        << "<day_count> <annual_yield> <yield_convention>\n\n"
-        << "Example:\n"
+        << "<day_count> <annual_yield> <yield_convention>\n"
+        << "  bond_engine price-market <face_value> <coupon_rate> "
+        << "<issue_date> <maturity_date> <frequency> "
+        << "<day_count> <market_data_file>\n"
+        << "  bond_engine demand <reference_price> "
+        << "<reference_quantity> <observed_price> "
+        << "<observed_quantity> <current_price>\n\n"
+        << "Examples:\n"
         << "  bond_engine price 1000 0.08 2026-01-01 "
-        << "2028-01-01 2 actual365fixed 0.10 effective\n";
+        << "2028-01-01 2 actual365fixed 0.10 effective\n"
+        << "  bond_engine demand 100.0 1000.0 110.0 900.0 120.0\n";
 }
 
 int run_pricing(int argc, char* argv[]) {
@@ -146,6 +153,40 @@ int run_market_pricing(int argc, char* argv[]) {
 
     return 0;
 }
+int run_demand(int argc, char* argv[]) {
+    if (argc != 7) {
+        print_usage();
+        return 1;
+    }
+
+    const double reference_price = parse_double(argv[2]);
+    const double reference_quantity = parse_double(argv[3]);
+    const double observed_price = parse_double(argv[4]);
+    const double observed_quantity = parse_double(argv[5]);
+    const double current_price = parse_double(argv[6]);
+
+    const double elasticity =
+        yubi::DemandModel::calculate_elasticity(
+            reference_price,
+            reference_quantity,
+            observed_price,
+            observed_quantity
+        );
+
+    const double estimated_demand =
+        yubi::DemandModel::estimate_demand(
+            reference_price,
+            reference_quantity,
+            current_price,
+            elasticity
+        );
+
+    std::cout << std::setprecision(15)
+              << "Price elasticity: " << elasticity << '\n'
+              << "Estimated demand: " << estimated_demand << '\n';
+
+    return 0;
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -157,11 +198,15 @@ int main(int argc, char* argv[]) {
         if (argc > 1 && std::string(argv[1]) == "price-market") {
             return run_market_pricing(argc, argv);
         }
+        if (argc > 1 && std::string(argv[1]) == "demand") {
+            return run_demand(argc, argv);
+        }
 
         std::cout
             << "Yubi Bond Pricing Engine\n"
             << "Use 'bond_engine price' or "
-            << "'bond_engine price-market' to calculate a bond price.\n";
+            << "'bond_engine price-market' or "
+            << "'bond_engine demand' to calculate a bond price.\n";
 
         print_usage();
         return 0;

@@ -167,3 +167,26 @@ set_tests_properties(
     CLI.RejectsInvalidArguments
     PROPERTIES WILL_FAIL TRUE
 )
+add_test(
+    NAME CLI.DemandPricing
+    COMMAND bond_engine demand
+        100 1000 110 900 120
+)
+
+add_test(
+    NAME CLI.DemandRejectsInvalidArguments
+    COMMAND bond_engine demand
+        100 1000 110
+)
+
+add_test(
+    NAME CLI.DemandRejectsInvalidInputs
+    COMMAND bond_engine demand
+        0 1000 110 900 120
+)
+
+set_tests_properties(
+    CLI.DemandRejectsInvalidArguments
+    CLI.DemandRejectsInvalidInputs
+    PROPERTIES WILL_FAIL TRUE
+)
