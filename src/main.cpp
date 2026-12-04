@@ -7,7 +7,7 @@
 
 #include "bond.hpp"
 #include "pricing_engine.hpp"
-
+#include "market_data_loader.hpp"
 namespace {
 
 yubi::PaymentFrequency parse_frequency(const std::string& value) {
@@ -112,7 +112,40 @@ int run_pricing(int argc, char* argv[]) {
 
     return 0;
 }
+int run_market_pricing(int argc, char* argv[]) {
+    if (argc != 9) {
+        print_usage();
+        return 1;
+    }
 
+    double face_value = parse_double(argv[2]);
+    double coupon_rate = parse_double(argv[3]);
+
+    std::string issue_date = argv[4];
+    std::string maturity_date = argv[5];
+
+    auto frequency = parse_frequency(argv[6]);
+    auto day_count = parse_day_count(argv[7]);
+
+    yubi::Bond bond(
+        face_value,
+        coupon_rate,
+        issue_date,
+        maturity_date,
+        frequency,
+        day_count
+    );
+
+    auto market_data =
+        yubi::MarketDataLoader::load_from_file(argv[8]);
+
+    double price =
+        yubi::PricingEngine::calculate_price(bond, market_data);
+
+    std::cout << std::setprecision(15) << price << '\n';
+
+    return 0;
+}
 } // namespace
 
 int main(int argc, char* argv[]) {
@@ -121,9 +154,14 @@ int main(int argc, char* argv[]) {
             return run_pricing(argc, argv);
         }
 
+        if (argc > 1 && std::string(argv[1]) == "price-market") {
+            return run_market_pricing(argc, argv);
+        }
+
         std::cout
             << "Yubi Bond Pricing Engine\n"
-            << "Use 'bond_engine price' to calculate a bond price.\n";
+            << "Use 'bond_engine price' or "
+            << "'bond_engine price-market' to calculate a bond price.\n";
 
         print_usage();
         return 0;
@@ -133,3 +171,4 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 }
+

@@ -104,3 +104,47 @@ gtest_discover_tests(bond_tests)
 gtest_discover_tests(day_count_tests)
 gtest_discover_tests(market_data_loader_tests)
 gtest_discover_tests(market_data_tests)
+# CLI integration tests
+
+add_test(
+    NAME CLI.ScalarPricing
+    COMMAND bond_engine price
+        1000 0.08
+        2026-01-01 2028-01-01
+        2 actual365fixed
+        0.10 effective
+)
+
+add_test(
+    NAME CLI.MarketDataPricing
+    COMMAND bond_engine price-market
+        1000 0.08
+        2026-01-01 2028-01-01
+        1 actual365fixed
+        ${CMAKE_SOURCE_DIR}/data/market_snapshot.json
+)
+
+add_test(
+    NAME CLI.RejectsMissingMarketDataFile
+    COMMAND bond_engine price-market
+        1000 0.08
+        2026-01-01 2028-01-01
+        1 actual365fixed
+        ${CMAKE_SOURCE_DIR}/data/nonexistent.json
+)
+
+set_tests_properties(
+    CLI.RejectsMissingMarketDataFile
+    PROPERTIES WILL_FAIL TRUE
+)
+
+add_test(
+    NAME CLI.RejectsInvalidArguments
+    COMMAND bond_engine price
+        invalid
+)
+
+set_tests_properties(
+    CLI.RejectsInvalidArguments
+    PROPERTIES WILL_FAIL TRUE
+)
