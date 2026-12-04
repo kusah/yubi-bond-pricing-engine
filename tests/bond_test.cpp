@@ -1,7 +1,7 @@
 
 #include <gtest/gtest.h>
 #include <stdexcept>
-
+#include <limits>
 #include "bond.hpp"
 #include "cashflow.hpp"
 #include "pricing_engine.hpp"
@@ -209,5 +209,155 @@ TEST(CashFlowTest, CalculatesCouponUsingActual360) {
         schedule[0].amount,
         1000.0 + expected_coupon,
         1e-10
+    );
+}
+TEST(PricingTest, ZeroYieldEqualsTotalCashFlows) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    double price = yubi::PricingEngine::calculate_price(
+        bond,
+        0.0,
+        yubi::YieldConvention::EffectiveAnnual
+    );
+
+    EXPECT_NEAR(price, 1160.0, 1e-8);
+}
+TEST(PricingTest, BondPriceDecreasesAsYieldIncreases) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    double price_at_5 = yubi::PricingEngine::calculate_price(
+        bond, 0.05, yubi::YieldConvention::EffectiveAnnual
+    );
+
+    double price_at_10 = yubi::PricingEngine::calculate_price(
+        bond, 0.10, yubi::YieldConvention::EffectiveAnnual
+    );
+
+    double price_at_15 = yubi::PricingEngine::calculate_price(
+        bond, 0.15, yubi::YieldConvention::EffectiveAnnual
+    );
+
+    EXPECT_GT(price_at_5, price_at_10);
+    EXPECT_GT(price_at_10, price_at_15);
+}
+
+TEST(PricingTest, BondPricesAtParWhenCouponEqualsYield) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2027-01-01",
+        yubi::PaymentFrequency::Annual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    double price = yubi::PricingEngine::calculate_price(
+        bond,
+        0.08,
+        yubi::YieldConvention::EffectiveAnnual
+    );
+
+    EXPECT_NEAR(price, 1000.0, 1e-8);
+}
+
+TEST(PricingTest, SupportsAllPaymentFrequenciesAtZeroYield) {
+    const double face_value = 1000.0;
+    const double coupon_rate = 0.08;
+
+    const yubi::PaymentFrequency frequencies[] = {
+        yubi::PaymentFrequency::Annual,
+        yubi::PaymentFrequency::SemiAnnual,
+        yubi::PaymentFrequency::Quarterly,
+        yubi::PaymentFrequency::Monthly
+    };
+
+    for (const auto frequency : frequencies) {
+        yubi::Bond bond(
+            face_value,
+            coupon_rate,
+            "2026-01-01",
+            "2027-01-01",
+            frequency,
+            yubi::DayCountConvention::Actual365Fixed
+        );
+
+        const double price = yubi::PricingEngine::calculate_price(
+            bond,
+            0.0,
+            yubi::YieldConvention::EffectiveAnnual
+        );
+
+        EXPECT_NEAR(price, 1080.0, 1e-8);
+    }
+}
+TEST(PricingTest, RejectsNonFiniteYields) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    EXPECT_THROW(
+        yubi::PricingEngine::calculate_price(
+            bond,
+            std::numeric_limits<double>::quiet_NaN(),
+            yubi::YieldConvention::EffectiveAnnual
+        ),
+        std::invalid_argument
+    );
+
+    EXPECT_THROW(
+        yubi::PricingEngine::calculate_price(
+            bond,
+            std::numeric_limits<double>::infinity(),
+            yubi::YieldConvention::EffectiveAnnual
+        ),
+        std::invalid_argument
+    );
+
+    EXPECT_THROW(
+        yubi::PricingEngine::calculate_price(
+            bond,
+            -std::numeric_limits<double>::infinity(),
+            yubi::YieldConvention::EffectiveAnnual
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(PricingTest, RejectsEffectiveAnnualYieldAtMinusOne) {
+    yubi::Bond bond(
+        1000.0,
+        0.08,
+        "2026-01-01",
+        "2028-01-01",
+        yubi::PaymentFrequency::SemiAnnual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    EXPECT_THROW(
+        yubi::PricingEngine::calculate_price(
+            bond,
+            -1.0,
+            yubi::YieldConvention::EffectiveAnnual
+        ),
+        std::invalid_argument
     );
 }
