@@ -67,7 +67,7 @@ The sample market snapshot is stored in data/market_snapshot.json. It contains a
 
 ## Testing and Benchmarks
 
-The verified Docker build runs 87 tests with zero failures.
+The verified Docker build runs 89 tests with zero failures.
 
 Google Benchmark 1.8.3 is used for performance measurements. The recorded baseline and environment metadata are in results/benchmark_baseline.txt.
 
