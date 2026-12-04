@@ -20,6 +20,7 @@ add_executable(
     src/day_count.cpp
     src/market_data.cpp
     src/market_data_loader.cpp
+    src/demand_model.cpp
 )
 
 target_include_directories(bond_engine PRIVATE include)
@@ -98,12 +99,30 @@ target_link_libraries(
         nlohmann_json::nlohmann_json
 )
 
+# Price elasticity of demand tests
+add_executable(
+    demand_model_tests
+    tests/demand_model_test.cpp
+    src/demand_model.cpp
+)
+
+target_include_directories(
+    demand_model_tests
+    PRIVATE include
+)
+
+target_link_libraries(
+    demand_model_tests
+    PRIVATE GTest::gtest_main
+)
+
 include(GoogleTest)
 
 gtest_discover_tests(bond_tests)
 gtest_discover_tests(day_count_tests)
 gtest_discover_tests(market_data_loader_tests)
 gtest_discover_tests(market_data_tests)
+gtest_discover_tests(demand_model_tests)
 # CLI integration tests
 
 add_test(
