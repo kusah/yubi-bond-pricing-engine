@@ -11,6 +11,10 @@ enable_testing()
 
 find_package(GTest REQUIRED)
 find_package(nlohmann_json 3.11.3 REQUIRED)
+option(BUILD_BENCHMARKS "Build performance benchmarks" OFF)
+if(BUILD_BENCHMARKS)
+    find_package(benchmark 1.8.3 EXACT REQUIRED)
+endif()
 # Bond pricing engine
 add_executable(
     bond_engine
@@ -190,3 +194,27 @@ set_tests_properties(
     CLI.DemandRejectsInvalidInputs
     PROPERTIES WILL_FAIL TRUE
 )
+if(BUILD_BENCHMARKS)
+
+    # Performance benchmarks
+    add_executable(
+        pricing_benchmarks
+        benchmarks/pricing_benchmark.cpp
+        src/cashflow.cpp
+        src/pricing_engine.cpp
+        src/day_count.cpp
+        src/market_data.cpp
+        src/demand_model.cpp
+    )
+
+    target_include_directories(
+        pricing_benchmarks
+        PRIVATE include
+    )
+
+    target_link_libraries(
+        pricing_benchmarks
+        PRIVATE benchmark::benchmark
+    )
+
+endif()

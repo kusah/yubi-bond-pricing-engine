@@ -1,0 +1,57 @@
+2026-12-04T12:10:50+00:00
+Running ./build/pricing_benchmarks
+Run on (4 X 2995.2 MHz CPU s)
+CPU Caches:
+  L1 Data 48 KiB (x2)
+  L1 Instruction 32 KiB (x2)
+  L2 Unified 1280 KiB (x2)
+  L3 Unified 6144 KiB (x1)
+Load Average: 0.09, 0.13, 0.09
+----------------------------------------------------------------------
+Benchmark                            Time             CPU   Iterations
+----------------------------------------------------------------------
+BM_ScalarPricing_1Y_mean          7169 ns         7169 ns            5
+BM_ScalarPricing_1Y_median        7043 ns         7043 ns            5
+BM_ScalarPricing_1Y_stddev         271 ns          271 ns            5
+BM_ScalarPricing_1Y_cv            3.78 %          3.78 %             5
+BM_ScalarPricing_5Y_mean         36444 ns        36443 ns            5
+BM_ScalarPricing_5Y_median       34509 ns        34506 ns            5
+BM_ScalarPricing_5Y_stddev        4206 ns         4206 ns            5
+BM_ScalarPricing_5Y_cv           11.54 %         11.54 %             5
+BM_ScalarPricing_10Y_mean        66256 ns        66254 ns            5
+BM_ScalarPricing_10Y_median      66328 ns        66324 ns            5
+BM_ScalarPricing_10Y_stddev        502 ns          501 ns            5
+BM_ScalarPricing_10Y_cv           0.76 %          0.76 %             5
+BM_ScalarPricing_30Y_mean       199202 ns       199195 ns            5
+BM_ScalarPricing_30Y_median     198724 ns       198712 ns            5
+BM_ScalarPricing_30Y_stddev       2135 ns         2133 ns            5
+BM_ScalarPricing_30Y_cv           1.07 %          1.07 %             5
+BM_MarketPricing_5Y_mean         36967 ns        36963 ns            5
+BM_MarketPricing_5Y_median       36158 ns        36157 ns            5
+BM_MarketPricing_5Y_stddev        2895 ns         2898 ns            5
+BM_MarketPricing_5Y_cv            7.83 %          7.84 %             5
+BM_MarketPricing_30Y_mean       222772 ns       222716 ns            5
+BM_MarketPricing_30Y_median     210085 ns       209834 ns            5
+BM_MarketPricing_30Y_stddev      26166 ns        26195 ns            5
+BM_MarketPricing_30Y_cv          11.75 %         11.76 %             5
+BM_DemandModel_mean               41.9 ns         41.9 ns            5
+BM_DemandModel_median             41.7 ns         41.7 ns            5
+BM_DemandModel_stddev            0.840 ns        0.840 ns            5
+BM_DemandModel_cv                 2.01 %          2.01 %             5
+
+
+
+
+Reproducibility Metadata
+------------------------
+Compiler: GCC 13.3.0 (Ubuntu 13.3.0-6ubuntu2~24.04.1)
+CMake: 3.28.3
+Build type: Release
+Compiler flags: -O3 -DNDEBUG
+Google Benchmark version: 1.8.3
+Google Benchmark commit: 344117638c8ff7e239044fd0fa7085839fc03021
+Benchmark command:
+./build/pricing_benchmarks --benchmark_min_time=1s --benchmark_repetitions=5 --benchmark_report_aggregates_only=true
+
+Environment: WSL2, Ubuntu 24.04
+Reported CPU: 4 x 2995.2 MHz
