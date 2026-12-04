@@ -1,8 +1,10 @@
 
 #pragma once
 
-#include <string>
+#include "day_count.hpp"
+
 #include <stdexcept>
+#include <string>
 #include <utility>
 
 namespace yubi {
@@ -20,19 +22,22 @@ struct Bond {
     std::string issue_date;
     std::string maturity_date;
     PaymentFrequency payment_frequency;
+    DayCountConvention day_count_convention;
 
     Bond(
         double face,
         double coupon,
         std::string issue,
         std::string maturity,
-        PaymentFrequency frequency
+        PaymentFrequency frequency,
+        DayCountConvention day_count
     )
         : face_value(face),
           coupon_rate(coupon),
           issue_date(std::move(issue)),
           maturity_date(std::move(maturity)),
-          payment_frequency(frequency)
+          payment_frequency(frequency),
+          day_count_convention(day_count)
     {
         if (face_value <= 0.0) {
             throw std::invalid_argument(
@@ -56,12 +61,17 @@ struct Bond {
                 "Invalid payment frequency"
             );
         }
+
+        if (day_count_convention != DayCountConvention::Actual360 &&
+            day_count_convention != DayCountConvention::Actual365Fixed) {
+            throw std::invalid_argument(
+                "Invalid day-count convention"
+            );
+        }
     }
 
     double coupon_payment() const {
-        double annual_coupon = face_value * coupon_rate;
-
-        return annual_coupon /
+        return face_value * coupon_rate /
                static_cast<int>(payment_frequency);
     }
 };

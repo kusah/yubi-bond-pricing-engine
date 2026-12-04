@@ -11,20 +11,24 @@ enable_testing()
 
 find_package(GTest REQUIRED)
 
+# Bond pricing engine
 add_executable(
     bond_engine
     src/main.cpp
     src/cashflow.cpp
     src/pricing_engine.cpp
+    src/day_count.cpp
 )
 
 target_include_directories(bond_engine PRIVATE include)
 
+# Existing bond and pricing tests
 add_executable(
     bond_tests
     tests/bond_test.cpp
     src/cashflow.cpp
     src/pricing_engine.cpp
+    src/day_count.cpp
 )
 
 target_include_directories(bond_tests PRIVATE include)
@@ -34,5 +38,20 @@ target_link_libraries(
     PRIVATE GTest::gtest_main
 )
 
+# Day-count convention tests
+add_executable(
+    day_count_tests
+    tests/day_count_test.cpp
+    src/day_count.cpp
+)
+
+target_include_directories(day_count_tests PRIVATE include)
+
+target_link_libraries(
+    day_count_tests
+    PRIVATE GTest::gtest_main
+)
+
 include(GoogleTest)
 gtest_discover_tests(bond_tests)
+gtest_discover_tests(day_count_tests)

@@ -9,7 +9,8 @@ int main() {
             0.08,
             "2026-01-01",
             "2031-01-01",
-            yubi::PaymentFrequency::Annual
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
         );
 
         std::cout << "Bond Details\n";

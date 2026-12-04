@@ -1,5 +1,6 @@
 
 #include "cashflow.hpp"
+#include "day_count.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -11,7 +12,6 @@ namespace yubi {
 
 using namespace std::chrono;
 
-// Convert YYYY-MM-DD into a validated calendar date.
 static sys_days parse_date(const std::string& date) {
     if (date.size() != 10 ||
         date[4] != '-' || date[7] != '-') {
@@ -43,8 +43,6 @@ static sys_days parse_date(const std::string& date) {
     }
 }
 
-// Add months from the original anchor date.
-// If the target month is shorter, clamp to its last day.
 static sys_days add_months_clamped(sys_days start, int months_to_add) {
     year_month_day original{start};
 
@@ -62,7 +60,8 @@ static sys_days add_months_clamped(sys_days start, int months_to_add) {
     );
 
     return sys_days{
-        target_month.year() / target_month.month() / std::chrono::day{day}
+        target_month.year() / target_month.month() /
+        std::chrono::day{day}
     };
 }
 
@@ -99,7 +98,7 @@ std::vector<CashFlow> generate_cash_flows(const Bond& bond) {
 
     std::vector<CashFlow> schedule;
 
-    double coupon = bond.coupon_payment();
+    sys_days previous_payment = issue;
 
     for (int period = 1; ; ++period) {
         sys_days payment_date =
@@ -110,6 +109,15 @@ std::vector<CashFlow> generate_cash_flows(const Bond& bond) {
                 "Maturity date does not align with regular coupon schedule"
             );
         }
+
+        double year_fraction = DayCount::year_fraction(
+            format_date(previous_payment),
+            format_date(payment_date),
+            bond.day_count_convention
+        );
+
+        double coupon =
+            bond.face_value * bond.coupon_rate * year_fraction;
 
         double amount = coupon;
 
@@ -125,6 +133,8 @@ std::vector<CashFlow> generate_cash_flows(const Bond& bond) {
         if (payment_date == maturity) {
             break;
         }
+
+        previous_payment = payment_date;
     }
 
     return schedule;
