@@ -3,6 +3,7 @@
 #include "cashflow.hpp"
 #include "day_count.hpp"
 
+#include <chrono>
 #include <cmath>
 #include <stdexcept>
 #include <vector>
@@ -16,14 +17,14 @@ double calculate_market_price_from_schedule(
     const MarketDataSnapshot& market_data,
     const std::vector<CashFlow>& schedule
 ) {
-    // Validate the market valuation date.
-    DayCount::year_fraction(
-        market_data.valuation_date,
-        market_data.valuation_date,
-        DayCountConvention::Actual365Fixed
-    );
+    // Parse and validate the market valuation date once.
+    const auto valuation_day =
+        DayCount::parse(market_data.valuation_date);
 
-    if (market_data.valuation_date < bond.issue_date) {
+    const auto issue_day =
+        DayCount::parse(bond.issue_date);
+
+    if (valuation_day < issue_day) {
         throw std::invalid_argument(
             "Valuation date cannot precede bond issue date"
         );
@@ -33,13 +34,13 @@ double calculate_market_price_from_schedule(
 
     for (const auto& cashflow : schedule) {
         // Ignore cash flows that have already been paid.
-        if (cashflow.payment_date <= market_data.valuation_date) {
+        if (cashflow.payment_day <= valuation_day) {
             continue;
         }
 
         const double time = DayCount::year_fraction(
-            market_data.valuation_date,
-            cashflow.payment_date,
+            valuation_day,
+            cashflow.payment_day,
             DayCountConvention::Actual365Fixed
         );
 
@@ -59,7 +60,8 @@ double calculate_market_price_from_schedule(
             );
         }
 
-        present_value += cashflow.amount / discount_factor;
+        present_value +=
+            cashflow.amount / discount_factor;
 
         if (!std::isfinite(present_value)) {
             throw std::overflow_error(
@@ -126,13 +128,16 @@ double PricingEngine::calculate_price(
 
     const auto schedule = generate_cash_flows(bond);
 
+    // Parse issue date once.
+    const auto issue_day =
+        DayCount::parse(bond.issue_date);
+
     double present_value = 0.0;
 
     for (const auto& cashflow : schedule) {
-        // Measure time from issue date using Actual/365 Fixed.
         const double time = DayCount::year_fraction(
-            bond.issue_date,
-            cashflow.payment_date,
+            issue_day,
+            cashflow.payment_day,
             DayCountConvention::Actual365Fixed
         );
 
@@ -157,7 +162,8 @@ double PricingEngine::calculate_price(
             );
         }
 
-        present_value += cashflow.amount / discount_factor;
+        present_value +=
+            cashflow.amount / discount_factor;
 
         if (!std::isfinite(present_value)) {
             throw std::overflow_error(
@@ -175,12 +181,9 @@ PriceResult PricingEngine::calculate_clean_dirty_price(
     const MarketDataSnapshot& market_data,
     const std::string& settlement_date
 ) {
-    // Validate settlement date.
-    DayCount::year_fraction(
-        settlement_date,
-        settlement_date,
-        bond.day_count_convention
-    );
+    // Parse and validate settlement date once.
+    const auto settlement_day =
+        DayCount::parse(settlement_date);
 
     // Settlement and market valuation dates must match.
     if (settlement_date != market_data.valuation_date) {
@@ -189,8 +192,14 @@ PriceResult PricingEngine::calculate_clean_dirty_price(
         );
     }
 
-    if (settlement_date < bond.issue_date ||
-        settlement_date >= bond.maturity_date) {
+    const auto issue_day =
+        DayCount::parse(bond.issue_date);
+
+    const auto maturity_day =
+        DayCount::parse(bond.maturity_date);
+
+    if (settlement_day < issue_day ||
+        settlement_day >= maturity_day) {
         throw std::invalid_argument(
             "Settlement date must be on or after issue date and before maturity"
         );
@@ -206,20 +215,20 @@ PriceResult PricingEngine::calculate_clean_dirty_price(
 
     double accrued_interest = 0.0;
 
-    std::string previous_coupon_date = bond.issue_date;
+    auto previous_coupon_day = issue_day;
 
     for (const auto& cashflow : schedule) {
-        if (settlement_date == cashflow.payment_date) {
+        if (settlement_day == cashflow.payment_day) {
             // Coupon has just been paid.
             accrued_interest = 0.0;
             break;
         }
 
-        if (settlement_date < cashflow.payment_date) {
+        if (settlement_day < cashflow.payment_day) {
             const double accrued_fraction =
                 DayCount::year_fraction(
-                    previous_coupon_date,
-                    settlement_date,
+                    previous_coupon_day,
+                    settlement_day,
                     bond.day_count_convention
                 );
 
@@ -231,7 +240,7 @@ PriceResult PricingEngine::calculate_clean_dirty_price(
             break;
         }
 
-        previous_coupon_date = cashflow.payment_date;
+        previous_coupon_day = cashflow.payment_day;
     }
 
     const double clean_price =
@@ -259,7 +268,9 @@ double PricingEngine::calculate_price(
     const auto schedule = generate_cash_flows(bond);
 
     return calculate_market_price_from_schedule(
-        bond, market_data, schedule
+        bond,
+        market_data,
+        schedule
     );
 }
 

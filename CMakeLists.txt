@@ -9,8 +9,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
 
-find_package(GTest REQUIRED)
-find_package(nlohmann_json 3.11.3 REQUIRED)
+find_package(GTest 1.14.0 EXACT REQUIRED)
+find_package(nlohmann_json 3.11.3 EXACT REQUIRED)
 option(BUILD_BENCHMARKS "Build performance benchmarks" OFF)
 if(BUILD_BENCHMARKS)
     find_package(benchmark 1.8.3 EXACT REQUIRED)

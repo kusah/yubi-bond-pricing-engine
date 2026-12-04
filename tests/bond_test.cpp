@@ -1,4 +1,3 @@
-
 #include <gtest/gtest.h>
 #include <stdexcept>
 #include <limits>
@@ -51,6 +50,94 @@ TEST(BondTest, RejectsInvalidPaymentFrequency) {
         std::invalid_argument
     );
 }
+
+
+TEST(BondTest, RejectsNonPositiveFaceValue) {
+    EXPECT_THROW(
+        yubi::Bond(
+            0.0, 0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+
+    EXPECT_THROW(
+        yubi::Bond(
+            -1000.0, 0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(BondTest, RejectsNonFiniteFaceValue) {
+    EXPECT_THROW(
+        yubi::Bond(
+            std::numeric_limits<double>::quiet_NaN(),
+            0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+
+    EXPECT_THROW(
+        yubi::Bond(
+            std::numeric_limits<double>::infinity(),
+            0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(BondTest, RejectsNegativeCouponRate) {
+    EXPECT_THROW(
+        yubi::Bond(
+            1000.0, -0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(BondTest, RejectsNonFiniteCouponRate) {
+    EXPECT_THROW(
+        yubi::Bond(
+            1000.0, std::numeric_limits<double>::quiet_NaN(),
+            "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+
+    EXPECT_THROW(
+        yubi::Bond(
+            1000.0, std::numeric_limits<double>::infinity(),
+            "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            yubi::DayCountConvention::Actual365Fixed
+        ),
+        std::invalid_argument
+    );
+}
+
+TEST(BondTest, RejectsInvalidDayCountConvention) {
+    EXPECT_THROW(
+        yubi::Bond(
+            1000.0, 0.08, "2026-01-01", "2031-01-01",
+            yubi::PaymentFrequency::Annual,
+            static_cast<yubi::DayCountConvention>(99)
+        ),
+        std::invalid_argument
+    );
+}
+
 
 TEST(CashFlowTest, GeneratesSemiAnnualSchedule) {
     yubi::Bond bond(
@@ -109,6 +196,39 @@ TEST(CashFlowTest, RejectsUnalignedMaturityDate) {
         yubi::generate_cash_flows(bond),
         std::invalid_argument
     );
+}
+
+TEST(CashFlowTest, PreservesMonthEndAnchoring) {
+    yubi::Bond bond(
+        1000.0, 0.06,
+        "2026-01-31", "2026-04-30",
+        yubi::PaymentFrequency::Monthly,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    const auto schedule = yubi::generate_cash_flows(bond);
+
+    ASSERT_EQ(schedule.size(), 3);
+    EXPECT_EQ(schedule[0].payment_date, "2026-02-28");
+    EXPECT_EQ(schedule[1].payment_date, "2026-03-31");
+    EXPECT_EQ(schedule[2].payment_date, "2026-04-30");
+}
+
+TEST(CashFlowTest, HandlesLeapYearInAnnualSchedule) {
+    yubi::Bond bond(
+        1000.0, 0.08,
+        "2024-02-29", "2028-02-29",
+        yubi::PaymentFrequency::Annual,
+        yubi::DayCountConvention::Actual365Fixed
+    );
+
+    const auto schedule = yubi::generate_cash_flows(bond);
+
+    ASSERT_EQ(schedule.size(), 4);
+    EXPECT_EQ(schedule[0].payment_date, "2025-02-28");
+    EXPECT_EQ(schedule[1].payment_date, "2026-02-28");
+    EXPECT_EQ(schedule[2].payment_date, "2027-02-28");
+    EXPECT_EQ(schedule[3].payment_date, "2028-02-29");
 }
 
 TEST(PricingTest, CalculatesPriceAtTenPercentYield) {

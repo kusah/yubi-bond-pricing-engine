@@ -1,11 +1,12 @@
 
 #pragma once
 
-#include "day_count.hpp"
-
+#include <cmath>
 #include <stdexcept>
 #include <string>
 #include <utility>
+
+#include "day_count.hpp"
 
 namespace yubi {
 
@@ -39,15 +40,15 @@ struct Bond {
           payment_frequency(frequency),
           day_count_convention(day_count)
     {
-        if (face_value <= 0.0) {
+        if (!std::isfinite(face_value) || face_value <= 0.0) {
             throw std::invalid_argument(
-                "Face value must be positive"
+                "Face value must be finite and positive"
             );
         }
 
-        if (coupon_rate < 0.0) {
+        if (!std::isfinite(coupon_rate) || coupon_rate < 0.0) {
             throw std::invalid_argument(
-                "Coupon rate cannot be negative"
+                "Coupon rate must be finite and non-negative"
             );
         }
 
