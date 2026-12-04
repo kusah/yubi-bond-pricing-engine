@@ -10,7 +10,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 enable_testing()
 
 find_package(GTest REQUIRED)
-
+find_package(nlohmann_json 3.11.3 REQUIRED)
 # Bond pricing engine
 add_executable(
     bond_engine
@@ -19,10 +19,14 @@ add_executable(
     src/pricing_engine.cpp
     src/day_count.cpp
     src/market_data.cpp
+    src/market_data_loader.cpp
 )
 
 target_include_directories(bond_engine PRIVATE include)
-
+target_link_libraries(
+    bond_engine
+    PRIVATE nlohmann_json::nlohmann_json
+)
 # Existing bond and pricing tests
 add_executable(
     bond_tests
@@ -73,10 +77,30 @@ target_link_libraries(
     market_data_tests
     PRIVATE GTest::gtest_main
 )
+# Market data JSON loader tests
+add_executable(
+    market_data_loader_tests
+    tests/market_data_loader_test.cpp
+    src/market_data_loader.cpp
+    src/market_data.cpp
+    src/day_count.cpp
+)
 
+target_include_directories(
+    market_data_loader_tests
+    PRIVATE include
+)
+
+target_link_libraries(
+    market_data_loader_tests
+    PRIVATE
+        GTest::gtest_main
+        nlohmann_json::nlohmann_json
+)
 
 include(GoogleTest)
 
 gtest_discover_tests(bond_tests)
 gtest_discover_tests(day_count_tests)
+gtest_discover_tests(market_data_loader_tests)
 gtest_discover_tests(market_data_tests)

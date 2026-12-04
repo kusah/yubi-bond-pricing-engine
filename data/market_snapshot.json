@@ -1,0 +1,21 @@
+{
+    "valuation_date": "2026-01-01",
+    "yield_curve": [
+        {
+            "tenor_years": 1.0,
+            "zero_rate": 0.04
+        },
+        {
+            "tenor_years": 2.0,
+            "zero_rate": 0.06
+        },
+        {
+            "tenor_years": 3.0,
+            "zero_rate": 0.065
+        },
+        {
+            "tenor_years": 5.0,
+            "zero_rate": 0.07
+        }
+    ]
+}
