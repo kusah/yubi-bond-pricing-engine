@@ -1,5 +1,11 @@
 # Yubi High-Precision Bond Pricing Engine — Technical Submission
 
+Submission Header: Problem 1 – High-Precision Bond Pricing Engine
+Candidate Name: Kunal Sah
+Institution & Roll Identifier: VIT Vellore | 23BCB0111
+GitHub Repository Link: https://github.com/kusah/yubi-bond-pricing-engine
+Target Commit Hash: Supplied separately with the submission
+
 ## 1. Problem Definition
 
 The objective is to build a deterministic, high-precision and efficient bond pricing engine that handles coupon schedules, day-count conventions, market yield curves and price-sensitive demand estimation. The engine must validate inputs, handle financial edge cases and provide reproducible execution.
@@ -49,8 +55,16 @@ The no-cache Docker build completed in 105.81 seconds in the observed environmen
 
 ## 7. Trade-Off Analysis and Scalability Limits
 
-The implementation prioritizes deterministic behaviour, explicit validation and simple integration. Linear interpolation and flat curve extrapolation are straightforward but do not model advanced curve dynamics. Sequential execution avoids concurrency complexity but limits parallel throughput. Regular schedules and the absence of holiday conventions constrain coverage of complex bond contracts. Benchmark results vary with host load and virtualization.
+The implementation prioritizes deterministic behaviour, explicit validation and simple integration. Linear interpolation with flat extrapolation keeps curve valuation straightforward but does not capture advanced curve dynamics. Sequential execution avoids concurrency complexity but limits throughput. Regular coupon schedules and the absence of holiday calendars constrain complex instrument coverage.
+
+At 10× workload scale, the main anticipated bottlenecks are sequential bond valuation, repeated cash-flow schedule generation and repeated yield-curve interpolation. These are architectural projections, not measured 10× performance results.
+
+The proposed scaling approach is to cache reusable curve data and instrument schedules where inputs remain unchanged, batch independent bond valuations, and introduce a bounded worker pool for parallel pricing. Profiling under representative workloads would determine whether further memory or I/O optimization is necessary. Benchmark results also vary with host load and virtualization.
 
 ## 8. AI Assistance Audit Log
 
-AI assistance was used for implementation guidance, code review, test-case suggestions, performance investigation, Docker configuration and documentation drafting. Commands and code changes were reviewed and executed in the development environment. Edge-case review emphasized month-end anchoring and leap-year behaviour; regression tests were added for both, along with maturity-date validation tests for market pricing. Final correctness claims are based on executed tests and recorded benchmark output, not AI-generated estimates.
+ChatGPT (OpenAI) and GitHub Copilot in Visual Studio Code were used for implementation guidance, code suggestions, debugging, test development, performance investigation and documentation.
+
+During Docker integration, ChatGPT initially attributed Docker command failures in WSL to an integration problem. This diagnosis was premature. Inspection of Docker Desktop and the Windows system drive revealed a storage-related issue that had stopped the Docker Engine. After resolving the issue and restarting the environment, Docker became available and the container built and executed successfully. This highlighted the importance of verifying environment state before attributing failures to application or integration code.
+
+AI-generated suggestions and commands were reviewed and validated through actual builds, execution and automated tests.
